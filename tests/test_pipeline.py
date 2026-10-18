@@ -133,3 +133,48 @@ def test_known_alias_pairs_share_one_topic() -> None:
     )
     assert set(topics) == {"hugging face", "shinyhunters"}
     assert topics["hugging face"].clippings == topics["shinyhunters"].clippings == [c]
+
+
+PDF_NOTE = """\
+---
+type: pdf
+title: "Q3 Security Report"
+created: 2026-10-01
+source: "reports/q3.pdf"
+tags: [pdf]
+pdf_pages: 12
+---
+
+# Q3 Security Report
+
+## Summary
+
+Things happened.
+"""
+
+
+def test_a_pdf_summary_parses_like_a_clipping_and_is_marked() -> None:
+    p = clip.parse(entry("15 PDFs/2026-10-01-q3-security-report.md"), PDF_NOTE)
+    assert (p.title, p.date, p.kind) == ("Q3 Security Report", "2026-10-01", "pdf")
+    assert clip.parse(entry(), CLIPPING).kind == "clipping"
+
+
+def test_pdf_lines_are_marked_in_a_topic_note_and_clippings_are_not() -> None:
+    c = clip.parse(entry(), CLIPPING)
+    p = clip.parse(entry("15 PDFs/2026-10-01-q3-security-report.md"), PDF_NOTE)
+    topics = top.aggregate({c.doc_id: ["Ollama"], p.doc_id: ["Ollama"]}, {c.doc_id: c, p.doc_id: p})
+
+    text = top.render(topics["ollama"])
+
+    assert "clip_count: 2" in text  # PDFs count toward the mention threshold
+    assert "|Q3 Security Report]] (PDF)" in text
+    assert "roaming agent]]\n" in text  # the clipping's line carries no marker
+    assert "[[15 PDFs/2026-10-01-q3-security-report|Q3 Security Report]]" in text  # path-qualified
+
+
+def test_extra_prefixes_parse_and_default_to_none() -> None:
+    from clippings_topics.main import extra_prefixes
+
+    assert extra_prefixes("") == ()
+    assert extra_prefixes("15 PDFs") == ("15 PDFs/",)  # slash added: it is a range scan
+    assert extra_prefixes(" 15 PDFs/ , 16 Papers ,") == ("15 PDFs/", "16 Papers/")

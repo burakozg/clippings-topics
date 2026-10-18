@@ -22,7 +22,7 @@ python -m clippings_topics --reap-only   # just clear duplicated notes
 
 | | |
 |---|---|
-| Reads | `10 raw/**` — never modified |
+| Reads | `10 raw/**` — never modified — plus any folders in `CLIP_EXTRA_PREFIXES` (comma-separated; e.g. `15 PDFs/`, the summaries intake-digest writes). Those notes count toward `CLIP_MIN_MENTIONS` like clippings and are marked `(PDF)` on the topic page. Unset, behaviour is unchanged |
 | Writes | `99 topics/<slug>.md`, inside `<!-- begin:clippings -->` only |
 | Frontmatter | `clip_count`, `clip_first_seen`, `clip_last_seen` |
 | Creates | a topic note once `CLIP_MIN_MENTIONS` clippings mention it |

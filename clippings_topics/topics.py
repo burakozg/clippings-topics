@@ -159,9 +159,11 @@ def render(topic: Topic) -> str:
         key=lambda c: (c.date or "0000-00-00", c.title),
         reverse=True,
     )
-    body = "## From clippings\n\n" + "\n".join(
-        f"- {c.date} · {c.link}" if c.date else f"- {c.link}" for c in lines
-    )
+    def line(c: Clipping) -> str:
+        text = f"{c.date} · {c.link}" if c.date else c.link
+        return f"- {text} (PDF)" if c.kind == "pdf" else f"- {text}"
+
+    body = "## From clippings\n\n" + "\n".join(line(c) for c in lines)
 
     dates = topic.dates
     front = [

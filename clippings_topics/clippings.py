@@ -32,6 +32,9 @@ class Clipping:
     date: str  # YYYY-MM-DD, or "" when the clipper recorded neither
     source: str
     body: str
+    #: "clipping", or "pdf" for a summary note written by intake-digest
+    #: (frontmatter `type: pdf`). Only used to mark the line in a topic note.
+    kind: str = "clipping"
 
     @property
     def doc_id(self) -> str:
@@ -95,6 +98,7 @@ def parse(entry: Entry, markdown: str) -> Clipping:
         date=date,
         source=fields.get("source", ""),
         body=body,
+        kind="pdf" if fields.get("type") == "pdf" else "clipping",
     )
 
 

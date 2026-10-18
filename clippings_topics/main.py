@@ -34,6 +34,17 @@ from .vault import LiveSyncVault, VaultConfig, VaultUnavailable
 log = logging.getLogger("clippings-topics")
 
 RAW_PREFIX = "10 raw/"
+def extra_prefixes(raw: str) -> tuple[str, ...]:
+    """`CLIP_EXTRA_PREFIXES`: further folders read exactly like `10 raw/`,
+    comma-separated — e.g. "15 PDFs/", the summaries intake-digest writes. Their
+    notes count toward `--min-mentions` like any clipping. A missing trailing
+    slash is added: the prefix is a range scan, and "15 PDFs" would also match
+    "15 PDFs archive/"."""
+    cleaned = (p.strip() for p in raw.split(","))
+    return tuple(p if p.endswith("/") else p + "/" for p in cleaned if p)
+
+
+EXTRA_PREFIXES = extra_prefixes(os.environ.get("CLIP_EXTRA_PREFIXES", ""))
 TOPICS_PREFIX = "99 topics/"
 TOPICS_FOLDER = "99 topics"
 
@@ -126,6 +137,8 @@ async def run() -> int:
         # 1. What is in the vault right now. Soft-deleted notes are filtered in
         #    list_prefix — the difference between 109 clippings and 141 rows.
         found = await clip.load(vault, RAW_PREFIX)
+        for extra in EXTRA_PREFIXES:
+            found += await clip.load(vault, extra)
         existing_notes = await vault.list_prefix(TOPICS_PREFIX)
         existing_slugs = {
             e.path.rsplit("/", 1)[-1].removesuffix(".md").lower() for e in existing_notes

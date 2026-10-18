@@ -53,6 +53,8 @@ services:
       # README.md. podcast-digest runs at 8 over thousands of episodes; 109
       # clippings is two orders of magnitude smaller.
       CLIP_MIN_MENTIONS: "3"
+      # intake-digest's PDF summaries, read like clippings.
+      CLIP_EXTRA_PREFIXES: "15 PDFs/"
       CLIP_RUN_AT: "sat 06:30"
 
     networks:
