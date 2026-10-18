@@ -100,3 +100,31 @@ def test_repeated_conflict_raises_rather_than_looping_forever() -> None:
     except VaultUnavailable:
         return
     raise AssertionError("expected VaultUnavailable after repeated conflicts")
+
+
+def test_list_prefix_asks_for_the_lowercased_range() -> None:
+    """Entries are keyed by lowercased path. A prefix with capitals ("15 PDFs/")
+    built a range that sorts before every real key and so listed nothing — the
+    one folder that was not already lowercase."""
+    asked: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.update(dict(request.url.params))
+        return httpx.Response(
+            200,
+            json={"rows": [{
+                "id": "15 pdfs/2026-10-18-report.md",
+                "value": {"rev": "1-x"},
+                "doc": {"path": "15 PDFs/2026-10-18-report.md", "children": []},
+            }]},
+        )
+
+    vault = LiveSyncVault(VaultConfig(couchdb_url="http://fake", db="the_brain"), "pw")
+    vault._client = httpx.AsyncClient(  # noqa: SLF001
+        base_url="http://fake", transport=httpx.MockTransport(handler)
+    )
+
+    entries = asyncio.run(vault.list_prefix("15 PDFs/"))
+
+    assert asked["startkey"] == '"15 pdfs/"' and asked["endkey"] == '"15 pdfs0"'
+    assert [e.path for e in entries] == ["15 PDFs/2026-10-18-report.md"]  # real case kept
