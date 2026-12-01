@@ -39,6 +39,7 @@ _SLUG_STRIP = re.compile(r"[^a-z0-9]+")
 #: module's own note (and `podcast_agent/entities.py`'s) about why all three
 #: copies have to move together.
 _ALIASES = {
+    "defcon": "def con",
     "huggingface": "hugging face",
     "shiny hunters": "shinyhunters",
     "threat locker": "threatlocker",

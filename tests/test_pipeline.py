@@ -128,10 +128,10 @@ def test_known_alias_pairs_share_one_topic() -> None:
     security-digest's src/vault/text.py."""
     c = clip.parse(entry(), CLIPPING)
     topics = top.aggregate(
-        {c.doc_id: ["Hugging Face", "HuggingFace", "Shiny Hunters", "ShinyHunters"]},
+        {c.doc_id: ["Hugging Face", "HuggingFace", "Shiny Hunters", "ShinyHunters", "DEF CON", "DEFCON"]},
         {c.doc_id: c},
     )
-    assert set(topics) == {"hugging face", "shinyhunters"}
+    assert set(topics) == {"hugging face", "shinyhunters", "def con"}
     assert topics["hugging face"].clippings == topics["shinyhunters"].clippings == [c]
 
 
